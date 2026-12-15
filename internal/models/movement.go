@@ -10,6 +10,7 @@ type Movement struct {
 	AmountCategoryID int32     `json:"amount_category_id" db:"amount_category_id"`
 	VaultID          int64     `json:"vault_id" db:"vault_id"`
 	UserID           int64     `json:"user_id" db:"user_id"`
+	TranserId        int64     `json:"transfer_id" db:"transfer_id"`
 }
 
 type MovementWithUser struct {
