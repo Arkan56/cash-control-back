@@ -79,7 +79,10 @@ func main() {
 	core := api.Group("/core")
 	core.Use(middleware.AuthRolMiddleware(admin_rol, worker_rol))
 	{
+		// Stores
 		core.GET("/stores", handlers.GetStoresByUserId(pool))
+
+		// Movements
 		core.POST(
 			"/movements/:vaultId",
 			middleware.VaultAccessMiddleware(pool),
@@ -92,17 +95,50 @@ func main() {
 			handlers.GetAllMovsHandler(pool),
 		)
 
+		// Vaults
 		core.GET(
 			"/vaults/:vaultId",
 			middleware.VaultAccessMiddleware(pool),
 			handlers.GetVaultById(pool),
 		)
+
 		core.GET(
 			"/store/vaults/:storeId",
 			middleware.StoreAccessMiddleware(pool),
 			handlers.GetVaultsByStoreUserId(pool),
 		)
+
 		core.GET("/vaults", handlers.GetVaultsByUserId(pool))
+
+		// Transfers
+		core.POST(
+			"/vaults/:vaultId/transfers",
+			middleware.VaultAccessMiddleware(pool),
+			handlers.CreateTransferHandler(pool),
+		)
+
+		core.GET(
+			"/vaults/:vaultId/transfers",
+			middleware.VaultAccessMiddleware(pool),
+			handlers.GetTransfersByVaultIdHandler(pool),
+		)
+
+		core.PATCH(
+			"/transfers/:id/cancel",
+			handlers.CancelTransferHandler(pool),
+		)
+
+		core.PATCH(
+			"/transfers/:id/approve",
+			handlers.ApproveTransferHandler(pool),
+		)
+
+		core.PATCH(
+			"/transfers/:id/reject",
+			handlers.RejectTransferHandler(pool),
+		)
+
+		// Amount categories
 		core.GET("/amountcat", handlers.GetAllamountCategoriesHandler(pool))
 	}
 	router.Run(":" + cfg.Port)

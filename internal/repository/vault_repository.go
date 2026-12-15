@@ -106,7 +106,7 @@ func GetVaultById(pool *pgxpool.Pool, vaultId int64) (*models.StoreVaultFull, er
 	return &vault, nil
 }
 
-func GetVaultsByUserId(pool *pgxpool.Pool, userId int64) ([]models.StoreVault, error) {
+func GetVaults(pool *pgxpool.Pool) ([]models.StoreVault, error) {
 	var ctx context.Context
 	var cancel context.CancelFunc
 	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
@@ -115,11 +115,9 @@ func GetVaultsByUserId(pool *pgxpool.Pool, userId int64) ([]models.StoreVault, e
 	var query string = `
 		SELECT vaults.id, stores.name, vaults.name
 		FROM vaults
-		JOIN vaultaccess on vaultaccess.vault_id = vaults.id
 		JOIN stores ON vaults.store_id = stores.id
-		WHERE vaultaccess.user_id = $1
 	`
-	var rows, err = pool.Query(ctx, query, userId)
+	var rows, err = pool.Query(ctx, query)
 
 	if err != nil {
 		return nil, err

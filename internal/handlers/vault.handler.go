@@ -57,18 +57,7 @@ func GetAllVaultsByStoreIdHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 func GetVaultsByUserId(pool *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		userIdInterface, exist := c.Get("user_id")
-
-		if !exist {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "user_id not found"})
-			return
-		}
-
-		userIdFl := userIdInterface.(float64)
-
-		userId := int64(userIdFl)
-
-		vaults, err := repository.GetVaultsByUserId(pool, userId)
+		vaults, err := repository.GetVaults(pool)
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

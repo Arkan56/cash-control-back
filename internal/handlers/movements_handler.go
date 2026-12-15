@@ -37,11 +37,18 @@ func CreateMovHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
+		vaultId, err := strconv.ParseInt(c.Param("vaultId"), 10, 64)
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid vault id" + err.Error()})
+			return
+		}
+
 		movement, err := repository.CreateMovement(pool,
 			input.Detail,
 			input.Amount,
 			input.AmountCategoryID,
-			input.VaultID,
+			vaultId,
 			userId)
 
 		if err != nil {
